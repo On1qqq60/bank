@@ -12,6 +12,7 @@ import (
 type PaymetSystem struct {
 	Users            map[string]*User
 	TransactionQueue []Transaction
+	mu               sync.Mutex
 }
 
 func (u *User) Deposit(amount float64) error {
@@ -68,6 +69,9 @@ func (p *PaymetSystem) AddTransaction(from, to string, amount float64) error {
 }
 
 func (p *PaymetSystem) ProcessingTransactions(from, to string, amount float64) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
 	fromUser := p.Users[from]
 	if fromUser == nil {
 		return errors.New("Пользователя с таким ID не существует")
