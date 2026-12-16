@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"sort"
+	"sync"
 )
 
 func main() {
@@ -130,19 +131,21 @@ func main() {
 				continue
 			}
 
-			left := make([]Transaction, 0)
-			for _, tx := range ps.TransactionQueue {
-				err := ps.ProcessingTransactions(tx.FromId, tx.ToId, tx.Amount)
-				if err != nil {
-					log.Println("Ошибка обработки транзакции: ", err)
-					left = append(left, tx)
-					continue
-				}
+			tr := make(chan Transaction, len(ps.TransactionQueue))
+			var wg sync.WaitGroup
 
-				fmt.Printf("Перевод %v -> %v на сумму %v выполнен\n", tx.FromId, tx.ToId, tx.Amount)
+			for i := 0; i < 5; i++ {
+				wg.Add(1)
+				go ps.Worker(tr, &wg)
 			}
 
-			ps.TransactionQueue = left
+			for _, tx := range ps.TransactionQueue {
+				tr <- tx
+			}
+			close(tr)
+			wg.Wait()
+
+			ps.TransactionQueue = nil
 			fmt.Println()
 
 		case 7:
