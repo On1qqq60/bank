@@ -3,10 +3,16 @@ package main
 type User struct {
 	ID      string  `json:"id"`
 	Name    string  `json:"name"`
-	Balance float32 `json:"balance"`
+	Balance float64 `json:"balance"`
 }
 
-var users = map[string]User{
+type Transaction struct {
+	FromId string
+	ToId   string
+	Amount float64
+}
+
+var users = map[string]*User{
 	"1": {ID: "1", Name: "Анна", Balance: 1500.50},
 	"2": {ID: "2", Name: "Борис", Balance: 320.00},
 	"3": {ID: "3", Name: "Вера", Balance: 0},
