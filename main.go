@@ -14,7 +14,7 @@ func main() {
 		_, err := fmt.Scanln(&point)
 		fmt.Println()
 		if err != nil {
-			log.Println("Ошибка выбора: ", err)
+			log.Println("invalid menu choice: ", err)
 		}
 
 		switch point {
@@ -26,7 +26,7 @@ func main() {
 
 			user, ok := users[id]
 			if !ok {
-				log.Println("Пользователя нет в базе")
+				log.Println("user not found")
 				continue
 			}
 
@@ -37,7 +37,7 @@ func main() {
 
 			err := user.Deposit(amount)
 			if err != nil {
-				log.Println("Ошибка при пополнении: ", err)
+				log.Println("operation failed: ", err)
 				continue
 			}
 
@@ -55,7 +55,7 @@ func main() {
 
 			user, ok := users[id]
 			if !ok {
-				log.Println("Пользователя нет в базе")
+				log.Println("user not found")
 				continue
 			}
 
@@ -66,7 +66,7 @@ func main() {
 
 			err := user.Withdraw(amount)
 			if err != nil {
-				log.Println("Ошибка при пополнении: ", err)
+				log.Println("operation failed: ", err)
 				continue
 			}
 
