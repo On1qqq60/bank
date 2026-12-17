@@ -20,7 +20,7 @@ func main() {
 		_, err := fmt.Scanln(&point)
 		fmt.Println()
 		if err != nil {
-			log.Println("Ошибка выбора: ", err)
+			log.Println("invalid menu choice: ", err)
 			continue
 		}
 
@@ -33,7 +33,7 @@ func main() {
 
 			user, ok := ps.Users[id]
 			if !ok {
-				log.Println("Пользователя нет в базе")
+				log.Println("user not found")
 				continue
 			}
 
@@ -44,7 +44,7 @@ func main() {
 
 			err := user.Deposit(amount)
 			if err != nil {
-				log.Println("Ошибка при пополнении: ", err)
+				log.Println("deposit failed: ", err)
 				continue
 			}
 
@@ -60,7 +60,7 @@ func main() {
 
 			user, ok := ps.Users[id]
 			if !ok {
-				log.Println("Пользователя нет в базе")
+				log.Println("user not found")
 				continue
 			}
 
@@ -71,7 +71,7 @@ func main() {
 
 			err := user.Withdraw(amount)
 			if err != nil {
-				log.Println("Ошибка при списании: ", err)
+				log.Println("withdraw failed: ", err)
 				continue
 			}
 
@@ -91,7 +91,7 @@ func main() {
 
 			id, err := ps.AddUser(name)
 			if err != nil {
-				log.Println("Ошибка создания пользователя: ", err)
+				log.Println("failed to create user: ", err)
 				continue
 			}
 
@@ -116,7 +116,7 @@ func main() {
 
 			err := ps.AddTransaction(from, to, amount)
 			if err != nil {
-				log.Println("Ошибка создания транзакции: ", err)
+				log.Println("failed to create transaction: ", err)
 				continue
 			}
 
@@ -134,7 +134,7 @@ func main() {
 			for _, tx := range ps.TransactionQueue {
 				err := ps.ProcessingTransactions(tx.FromId, tx.ToId, tx.Amount)
 				if err != nil {
-					log.Println("Ошибка обработки транзакции: ", err)
+					log.Println("failed to process transaction: ", err)
 					left = append(left, tx)
 					continue
 				}
