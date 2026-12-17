@@ -104,7 +104,7 @@ func (p *PaymetSystem) Worker(tr <-chan Transaction, wg *sync.WaitGroup) error {
 	for val := range tr {
 		err := p.ProcessingTransactions(val.FromId, val.ToId, val.Amount)
 		if err != nil {
-			log.Println("Ошибка обработки транзакции: ", err)
+			log.Println("failed to process transaction: ", err)
 			continue
 		}
 
