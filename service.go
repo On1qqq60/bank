@@ -1,10 +1,18 @@
 package main
 
-import "errors"
+import (
+	"errors"
+	"math"
+)
+
+func invalidAmount(amount float32) bool {
+	value := float64(amount)
+	return math.IsNaN(value) || math.IsInf(value, 0) || amount <= 0
+}
 
 func (u *User) Deposit(amount float32) error {
-	if amount <= 0 {
-		return errors.New("Сумма пополнения должна быт ьбольше 0")
+	if invalidAmount(amount) {
+		return errors.New("amount must be positive")
 	}
 
 	u.Balance += amount
@@ -13,8 +21,12 @@ func (u *User) Deposit(amount float32) error {
 }
 
 func (u *User) Withdraw(amount float32) error {
-	if amount <= 0 {
-		return errors.New("Сумма снятия должна минимум 1")
+	if invalidAmount(amount) {
+		return errors.New("amount must be positive")
+	}
+
+	if amount > u.Balance {
+		return errors.New("insufficient funds")
 	}
 
 	u.Balance -= amount
