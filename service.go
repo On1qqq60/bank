@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"math/rand"
 	"strconv"
 	"sync"
@@ -12,12 +13,18 @@ import (
 type PaymetSystem struct {
 	Users            map[string]*User
 	TransactionQueue []Transaction
-	mu               sync.Mutex
+}
+
+func invalidAmount(amount float64) bool {
+	return math.IsNaN(amount) || math.IsInf(amount, 0) || amount <= 0
 }
 
 func (u *User) Deposit(amount float64) error {
-	if amount <= 0 {
-		return errors.New("Сумма пополнения должна быт ьбольше 0")
+	u.mu.Lock()
+	defer u.mu.Unlock()
+
+	if invalidAmount(amount) {
+		return errors.New("amount must be positive")
 	}
 
 	u.Balance += amount
@@ -26,12 +33,15 @@ func (u *User) Deposit(amount float64) error {
 }
 
 func (u *User) Withdraw(amount float64) error {
-	if amount <= 0 {
-		return errors.New("Сумма снятия должна минимум 1")
+	u.mu.Lock()
+	defer u.mu.Unlock()
+
+	if invalidAmount(amount) {
+		return errors.New("amount must be positive")
 	}
 
 	if amount > u.Balance {
-		return fmt.Errorf("Не хватает денег. Денег на счету: %v", u.Balance)
+		return errors.New("insufficient funds")
 	}
 
 	u.Balance -= amount
@@ -41,7 +51,7 @@ func (u *User) Withdraw(amount float64) error {
 
 func (p *PaymetSystem) AddUser(name string) (string, error) {
 	if len([]rune(name)) < 3 {
-		return "", errors.New("Имя должно быть минимум 3 символа")
+		return "", errors.New("name must be at least 3 characters")
 	}
 
 	id := strconv.Itoa(rand.Int())
@@ -55,8 +65,12 @@ func (p *PaymetSystem) AddUser(name string) (string, error) {
 }
 
 func (p *PaymetSystem) AddTransaction(from, to string, amount float64) error {
-	if len(from) == 0 || len(to) == 0 || amount <= 0 {
-		return errors.New("Одна из переменных не задана")
+	if len(from) == 0 || len(to) == 0 {
+		return errors.New("from and to ids are required")
+	}
+
+	if invalidAmount(amount) {
+		return errors.New("amount must be positive")
 	}
 
 	p.TransactionQueue = append(p.TransactionQueue, Transaction{
@@ -69,17 +83,14 @@ func (p *PaymetSystem) AddTransaction(from, to string, amount float64) error {
 }
 
 func (p *PaymetSystem) ProcessingTransactions(from, to string, amount float64) error {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-
 	fromUser := p.Users[from]
 	if fromUser == nil {
-		return errors.New("Пользователя с таким ID не существует")
+		return errors.New("user not found")
 	}
 
 	toUser := p.Users[to]
 	if toUser == nil {
-		return errors.New("Пользователя с таким ID не существует")
+		return errors.New("user not found")
 	}
 
 	if err := fromUser.Withdraw(amount); err != nil {

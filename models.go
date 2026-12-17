@@ -1,9 +1,12 @@
 package main
 
+import "sync"
+
 type User struct {
 	ID      string  `json:"id"`
 	Name    string  `json:"name"`
 	Balance float64 `json:"balance"`
+	mu      sync.Mutex
 }
 
 type Transaction struct {
